@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { navigation, secondaryNavigation } from "@/config/site";
 import { legalLinks } from "@/config/legal";
+import { toolPages } from "@/config/tools";
 import { getInsightsMeta } from "@/lib/insights";
 import { absoluteUrl } from "@/lib/seo";
 
@@ -29,5 +30,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.3,
   }));
 
-  return [...pages, ...articles, ...legal];
+  const tools: MetadataRoute.Sitemap = toolPages.map((t) => ({
+    url: absoluteUrl(`/tools/${t.slug}`),
+    changeFrequency: "monthly",
+    priority: 0.8,
+  }));
+
+  return [...pages, ...tools, ...articles, ...legal];
 }

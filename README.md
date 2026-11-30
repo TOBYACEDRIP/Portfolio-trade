@@ -125,6 +125,15 @@ The narrative is rendered as a structured panel with a clear "directional expect
 
 ---
 
+## Trading calculators
+
+`/tools` holds three free calculators: lot size (`/tools/lot-size`), margin (`/tools/margin`) and the prop firm pass calculator (`/tools/prop-firm`).
+
+- The maths lives in `src/lib/trading-math.ts`: pure functions, separate from the UI.
+- Instruments, contract sizes, leverage options and prop presets are in `src/config/tools.ts`.
+- Currency conversion uses European Central Bank reference rates from `/api/rates`, cached for an hour. If that feed is down, it falls back to built-in approximate rates.
+- Users can always type their broker's exact price. Gold, indices and crypto need a price entered for margin.
+
 ## Legal pages
 
 `/terms`, `/refund-policy`, `/privacy` and `/risk-disclosure` are written in plain Markdown in `src/content/legal/`. Edit the text there and update the `updated:` date at the top. The refund policy is no-refunds (fees are non-refundable, except for sessions that can't be delivered). The Terms are governed by Nigerian law. Have the documents reviewed by a qualified lawyer before relying on them.
