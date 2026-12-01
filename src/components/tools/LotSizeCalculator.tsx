@@ -20,6 +20,10 @@ export function LotSizeCalculator() {
   const [symbol, setSymbol] = useState("EURUSD");
   const [stopLoss, setStopLoss] = useState("20");
   const [takeProfit, setTakeProfit] = useState("");
+  const [stopMode, setStopMode] = useState<"distance" | "price">("distance");
+  const [entryPrice, setEntryPrice] = useState("");
+  const [stopPrice, setStopPrice] = useState("");
+  const [tpPrice, setTpPrice] = useState("");
   const [priceOverride, setPriceOverride] = useState<string | null>(null);
   const [crossOverride, setCrossOverride] = useState<string | null>(null);
   const [pipSizeOverride, setPipSizeOverride] = useState<string | null>(null);
@@ -42,13 +46,21 @@ export function LotSizeCalculator() {
   const q2a = quoteToAccountRate({ base: inst.base, quote: inst.quote, account, price: num(priceStr), crossRate: num(crossStr) });
   const pvLot = q2a ? pipValuePerLot(pipSize, contractSize, q2a) : NaN;
 
+  // Stop and target can be typed as a distance, or worked out from price levels.
+  const priceDistance = (a: string, b: string) => {
+    const d = Math.abs(num(a) - num(b));
+    return isFinite(d) && d > 0 && pipSize > 0 ? d / pipSize : NaN;
+  };
+  const slPips = stopMode === "distance" ? num(stopLoss) : priceDistance(entryPrice, stopPrice);
+  const tpPips = stopMode === "distance" ? num(takeProfit) : priceDistance(entryPrice, tpPrice);
+
   const result = calcLotSize({
         balance: num(balance),
         riskMode,
         riskPercent: num(riskPercent),
         riskAmount: num(riskAmount),
-        stopLoss: num(stopLoss),
-        takeProfit: num(takeProfit),
+        stopLoss: slPips,
+        takeProfit: tpPips,
         pipValuePerLot: pvLot,
         contractSize,
         lotStep: 0.01,
@@ -111,8 +123,40 @@ export function LotSizeCalculator() {
         </SelectField>
 
         <div className="grid gap-5 sm:grid-cols-2">
-          <NumberField label={`Stop loss (${unit}s)`} value={stopLoss} onChange={setStopLoss} suffix={unit === "pip" ? "pips" : "pts"} />
-          <NumberField label={`Take profit (${unit}s, optional)`} value={takeProfit} onChange={setTakeProfit} suffix={unit === "pip" ? "pips" : "pts"} />
+          <div className="flex flex-wrap items-center justify-between gap-3 sm:col-span-2">
+            <p className="text-sm font-semibold text-navy">Stop loss entered as</p>
+            <Segmented
+              label="Stop loss entered as"
+              value={stopMode}
+              onChange={setStopMode}
+              options={[
+                { value: "distance", label: unit === "pip" ? "Pips" : "Points" },
+                { value: "price", label: "Entry & stop price" },
+              ]}
+            />
+          </div>
+          {stopMode === "distance" ? (
+            <>
+              <NumberField label={`Stop loss (${unit}s)`} value={stopLoss} onChange={setStopLoss} suffix={unit === "pip" ? "pips" : "pts"} />
+              <NumberField label={`Take profit (${unit}s, optional)`} value={takeProfit} onChange={setTakeProfit} suffix={unit === "pip" ? "pips" : "pts"} />
+            </>
+          ) : (
+            <>
+              <NumberField label="Entry price" value={entryPrice} onChange={setEntryPrice} placeholder="e.g. your planned entry" />
+              <NumberField
+                label="Stop loss price"
+                value={stopPrice}
+                onChange={setStopPrice}
+                hint={isFinite(slPips) ? `${fmtNum(slPips, 1)} ${unit}s from entry` : undefined}
+              />
+              <NumberField
+                label="Take profit price (optional)"
+                value={tpPrice}
+                onChange={setTpPrice}
+                hint={isFinite(tpPips) && tpPrice ? `${fmtNum(tpPips, 1)} ${unit}s from entry` : undefined}
+              />
+            </>
+          )}
         </div>
 
         {inst.pipOptions && (
@@ -199,13 +243,13 @@ export function LotSizeCalculator() {
             )}
             {result.lots === 0 && (
               <p className="mt-2 rounded-2xl bg-peach/15 p-4 text-sm text-peach">
-                Your risk is too small for this stop. The minimum position is 0.01 lots, which would risk {fmtMoney(0.01 * pvLot * num(stopLoss), account)}.
+                Your risk is too small for this stop. The minimum position is 0.01 lots, which would risk {fmtMoney(0.01 * pvLot * slPips, account)}.
               </p>
             )}
             <p className="mt-4 text-xs leading-relaxed text-white/50">Exact size before rounding: {result.exactLots.toFixed(4)} lots.</p>
           </>
         ) : (
-          <Empty>Enter your balance, risk and stop loss{needsPrice || needsCross ? ", plus the price or conversion rate," : ""} to see your lot size.</Empty>
+          <Empty>Enter your balance, risk and {stopMode === "price" ? "entry and stop prices" : "stop loss"}{needsPrice || needsCross ? ", plus the price or conversion rate," : ""} to see your lot size.</Empty>
         )}
       </ResultsPanel>
     </div>

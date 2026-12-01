@@ -127,7 +127,7 @@ The narrative is rendered as a structured panel with a clear "directional expect
 
 ## Trading calculators
 
-`/tools` holds three free calculators: lot size (`/tools/lot-size`), margin (`/tools/margin`) and the prop firm pass calculator (`/tools/prop-firm`).
+`/tools` holds three free calculators: lot size (`/tools/lot-size`, with pip or entry/stop price input), margin (`/tools/margin`) and the prop firm challenge calculator (`/tools/prop-firm`). The prop firm calculator covers one- or two-phase challenges, fees, profit split, attempts and budget at 90% confidence, and a 0.5–5% risk sweep with a chart.
 
 - The maths lives in `src/lib/trading-math.ts`: pure functions, separate from the UI.
 - Instruments, contract sizes, leverage options and prop presets are in `src/config/tools.ts`.

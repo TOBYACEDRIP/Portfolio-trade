@@ -185,81 +185,164 @@ export function mulberry32(seed: number) {
   };
 }
 
+export type PhaseRules = {
+  targetPct: number;
+  maxDDPct: number;
+  riskPct: number;
+};
+
+export type ChallengeInput = PropInput & {
+  /** 1 = single-phase, 2 = two-phase (both must be passed in a row). */
+  phases: 1 | 2;
+  phase2?: PhaseRules;
+  /** Risk as % of the current balance (compounding) instead of the starting balance. */
+  compounding?: boolean;
+};
+
 export type SimResult = {
   runs: number;
-  passRate: number; // 0–1
+  passRate: number; // 0–1, all phases passed
+  phase1Rate: number; // 0–1, phase 1 passed
   failMaxDD: number;
   failDaily: number;
   outOfTrades: number;
   medianTradesToPass: number | null;
+  avgTradesPass: number | null;
+  avgTradesFail: number | null;
 };
 
 const UNLIMITED_CAP = 1000;
 
+type PhaseOutcome = { result: "pass" | "max" | "daily" | "time"; trades: number };
+
+function runPhase(
+  rand: () => number,
+  start: number,
+  rules: PhaseRules,
+  shared: { rr: number; winRate: number; dailyDDPct: number; trailing: boolean; perDay: number; budget: number; compounding: boolean },
+): PhaseOutcome {
+  const target = start * (1 + rules.targetPct / 100);
+  const maxLoss = (start * rules.maxDDPct) / 100;
+  const dailyLoss = shared.dailyDDPct > 0 ? (start * shared.dailyDDPct) / 100 : Infinity;
+  const fixedRisk = (start * rules.riskPct) / 100;
+  let bal = start;
+  let peak = start;
+  let dayStart = start;
+  for (let n = 0; n < shared.budget; n++) {
+    if (n % shared.perDay === 0) dayStart = bal;
+    const risk = shared.compounding ? (bal * rules.riskPct) / 100 : fixedRisk;
+    bal += rand() < shared.winRate ? risk * shared.rr : -risk;
+    if (bal > peak) peak = bal;
+    const floor = shared.trailing ? peak - maxLoss : start - maxLoss;
+    if (bal <= floor + 1e-9) return { result: "max", trades: n + 1 };
+    if (dayStart - bal >= dailyLoss - 1e-9) return { result: "daily", trades: n + 1 };
+    if (bal >= target - 1e-9) return { result: "pass", trades: n + 1 };
+  }
+  return { result: "time", trades: shared.budget };
+}
+
 /**
- * Monte Carlo simulation of a challenge. Each trade wins (+rr × risk) or loses
- * (−risk), with risk a fixed % of the INITIAL balance. Rules checked after each
- * trade: profit target, max drawdown (static from initial, or trailing from the
- * highest balance) and daily loss (from the day's starting balance, as a % of
- * initial). Break-even trades, spreads and commissions are ignored.
+ * Monte Carlo simulation of a challenge (one or two phases). Each trade wins
+ * (+rr × risk) or loses (−risk). Risk is a % of the starting balance, or of the
+ * current balance when `compounding` is on. After each trade the rules are
+ * checked: profit target, max drawdown (static from the start or trailing from
+ * the highest balance) and daily loss (from the day's starting balance, as a %
+ * of the starting balance). Each phase starts from a fresh balance. Break-even
+ * trades, spreads and commissions are ignored.
  */
-export function simulateChallenge(i: PropInput, runs = 10_000, seed = 7): SimResult {
+export function simulateChallenge(i: PropInput | ChallengeInput, runs = 10_000, seed = 7): SimResult {
   const rand = mulberry32(seed);
-  const start = i.accountSize;
-  const risk = (start * i.riskPct) / 100;
-  const win = risk * i.rr;
-  const target = start * (1 + i.targetPct / 100);
-  const maxLoss = (start * i.maxDDPct) / 100;
-  const dailyLoss = i.dailyDDPct > 0 ? (start * i.dailyDDPct) / 100 : Infinity;
-  const perDay = Math.max(1, Math.round(i.tradesPerDay));
-  const budget = i.maxTrades > 0 ? i.maxTrades : UNLIMITED_CAP;
-  const w = i.winRatePct / 100;
+  const c = i as ChallengeInput;
+  const phases = c.phases ?? 1;
+  const shared = {
+    rr: i.rr,
+    winRate: i.winRatePct / 100,
+    dailyDDPct: i.dailyDDPct,
+    trailing: i.trailing,
+    perDay: Math.max(1, Math.round(i.tradesPerDay)),
+    budget: i.maxTrades > 0 ? i.maxTrades : UNLIMITED_CAP,
+    compounding: Boolean(c.compounding),
+  };
+  const p1: PhaseRules = { targetPct: i.targetPct, maxDDPct: i.maxDDPct, riskPct: i.riskPct };
+  const p2: PhaseRules | null = phases === 2 ? (c.phase2 ?? p1) : null;
 
   let pass = 0;
+  let phase1 = 0;
   let failMax = 0;
   let failDay = 0;
   let out = 0;
   const passTrades: number[] = [];
+  let failTradesSum = 0;
+  let failCount = 0;
 
   for (let r = 0; r < runs; r++) {
-    let bal = start;
-    let peak = start;
-    let dayStart = start;
-    let result: "pass" | "max" | "daily" | null = null;
-    let n = 0;
-    for (; n < budget; n++) {
-      if (n % perDay === 0) dayStart = bal;
-      bal += rand() < w ? win : -risk;
-      if (bal > peak) peak = bal;
-      const floor = i.trailing ? peak - maxLoss : start - maxLoss;
-      if (bal <= floor + 1e-9) {
-        result = "max";
-        break;
-      }
-      if (dayStart - bal >= dailyLoss - 1e-9) {
-        result = "daily";
-        break;
-      }
-      if (bal >= target - 1e-9) {
-        result = "pass";
-        break;
+    let o = runPhase(rand, i.accountSize, p1, shared);
+    let trades = o.trades;
+    if (o.result === "pass") {
+      phase1++;
+      if (p2) {
+        o = runPhase(rand, i.accountSize, p2, shared);
+        trades += o.trades;
       }
     }
-    if (result === "pass") {
+    if (o.result === "pass") {
       pass++;
-      passTrades.push(n + 1);
-    } else if (result === "max") failMax++;
-    else if (result === "daily") failDay++;
-    else out++;
+      passTrades.push(trades);
+    } else {
+      failTradesSum += trades;
+      failCount++;
+      if (o.result === "max") failMax++;
+      else if (o.result === "daily") failDay++;
+      else out++;
+    }
   }
 
   passTrades.sort((a, b) => a - b);
+  const passSum = passTrades.reduce((a, b) => a + b, 0);
   return {
     runs,
     passRate: pass / runs,
+    phase1Rate: phase1 / runs,
     failMaxDD: failMax / runs,
     failDaily: failDay / runs,
     outOfTrades: out / runs,
     medianTradesToPass: passTrades.length ? passTrades[Math.floor(passTrades.length / 2)] : null,
+    avgTradesPass: passTrades.length ? passSum / passTrades.length : null,
+    avgTradesFail: failCount ? failTradesSum / failCount : null,
+  };
+}
+
+export type FundingEconomics = {
+  expectedAttempts: number | null;
+  attempts90: number | null;
+  expectedCost: number | null;
+  budget90: number | null;
+  expectedTradesToFund: number | null;
+  riskOf5Fails: number;
+  breakEvenReturnPct: number | null;
+};
+
+/**
+ * Turns a pass probability into the economics of getting funded. Attempts
+ * follow a geometric distribution: the expected number is 1/p, and the number
+ * that gives a 90% chance of at least one pass is ceil(ln 0.1 / ln(1 − p)).
+ */
+export function fundingEconomics(sim: SimResult, fee: number, accountSize: number, profitSplitPct: number): FundingEconomics {
+  const p = sim.passRate;
+  if (p <= 0) {
+    return { expectedAttempts: null, attempts90: null, expectedCost: null, budget90: null, expectedTradesToFund: null, riskOf5Fails: 1, breakEvenReturnPct: null };
+  }
+  const attempts90 = p >= 1 ? 1 : Math.max(1, Math.ceil(Math.log(0.1) / Math.log(1 - p) - 1e-9));
+  const budget90 = fee > 0 ? fee * attempts90 : 0;
+  const expectedTrades = (1 / p - 1) * (sim.avgTradesFail ?? 0) + (sim.avgTradesPass ?? 0);
+  const split = profitSplitPct / 100;
+  return {
+    expectedAttempts: 1 / p,
+    attempts90,
+    expectedCost: fee > 0 ? fee / p : 0,
+    budget90,
+    expectedTradesToFund: expectedTrades,
+    riskOf5Fails: Math.pow(1 - p, 5),
+    breakEvenReturnPct: fee > 0 && accountSize > 0 && split > 0 ? (budget90 / (accountSize * split)) * 100 : null,
   };
 }

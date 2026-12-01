@@ -1,11 +1,12 @@
 import { pageMetadata } from "@/lib/seo";
-import { Explainer, ToolsShell } from "@/components/tools/ToolsShell";
+import { ToolsShell } from "@/components/tools/ToolsShell";
 import { PropFirmCalculator } from "@/components/tools/PropFirmCalculator";
+import { Guide } from "@/components/tools/Guide";
 
 export const metadata = pageMetadata({
-  title: "Prop Firm Pass Calculator",
+  title: "Prop Firm Challenge Calculator",
   description:
-    "Find the win rate you need to pass a prop firm challenge, and simulate your chance of passing with your risk per trade, reward-to-risk, drawdown and daily loss rules.",
+    "Simulate a one- or two-phase prop firm challenge 10,000 times. See your chance of getting funded, the win rate you need, how many attempts to budget for, the real cost to get funded and your best risk per trade.",
   path: "/tools/prop-firm",
 });
 
@@ -13,24 +14,77 @@ export default function PropFirmPage() {
   return (
     <ToolsShell
       active="prop-firm"
-      title="Prop Firm Pass Calculator"
-      lede="Find the win rate you need to pass a challenge, and see how your risk, reward-to-risk and the firm's rules change your odds."
+      title="Prop Firm Challenge Calculator"
+      lede="See your real chance of getting funded, how many attempts and how much money to budget, and which risk per trade gives you the best odds."
       explainer={
-        <Explainer
-          title="How the pass calculator works"
-          intro="It combines simple expectancy maths with a simulation of 10,000 challenge attempts using your exact rules. It shows what your numbers make likely, not what will happen."
-          steps={[
-            { label: "Break-even win rate", formula: "Break-even = 1 ÷ (1 + R:R)", note: "At 1:2 you break even winning 33.3% of trades." },
-            { label: "R needed to pass", formula: "R needed = Profit target % ÷ Risk per trade %", note: "An 8% target at 1% risk needs +8R." },
-            { label: "Win rate to pass in time", formula: "Win rate = (R needed ÷ Trades + 1) ÷ (1 + R:R)", note: "8R in 60 trades at 1:2 needs about 37.8% on average." },
-            { label: "Simulate the challenge", formula: "10,000 attempts × your rules", note: "Each attempt ends when it hits the target, the max drawdown, the daily limit or runs out of time." },
-          ]}
-          tips={[
-            "Lower risk per trade gives you more room for losing streaks, but needs more trades to reach the target.",
-            "Win rate on its own means little. A 35% win rate at 1:3 can outperform 55% at 1:1.",
-            "Trailing drawdown is harder to pass than static drawdown at the same percentage.",
-            "The simulation assumes independent trades, a fixed R:R and risk as a % of the starting balance. Spreads, commissions, break-even trades and slippage are ignored.",
-            "Real results depend on executing your model consistently. No calculator can predict that.",
+        <Guide
+          title="How to read your challenge"
+          intro="The calculator plays out your challenge 10,000 times with your exact rules and trading numbers. It shows what your numbers make likely, not what will happen."
+          sections={[
+            {
+              title: "How to use it",
+              open: true,
+              body: (
+                <ol className="list-decimal space-y-3 pl-5">
+                  <li><span className="font-semibold text-navy">Pick the challenge.</span> Choose one or two phases, then enter the fee, profit targets, drawdown and daily loss rules from your prop firm.</li>
+                  <li><span className="font-semibold text-navy">Enter your real numbers.</span> Use the win rate and reward-to-risk from your backtest or journal over at least 100 trades.</li>
+                  <li><span className="font-semibold text-navy">Set your risk.</span> Risk per trade for each phase, and whether it&apos;s based on your starting or current balance.</li>
+                  <li><span className="font-semibold text-navy">Read the result, then compare.</span> The table under the results shows every risk level from 0.5% to 5%, so you can see the trade-off between speed, pass rate and cost.</li>
+                </ol>
+              ),
+            },
+            {
+              title: "What each result means",
+              body: (
+                <>
+                  <h3>Chance of getting funded</h3>
+                  <p>The share of simulated attempts that hit every profit target without breaking a rule. In a two-phase challenge, both phases have to be passed in a row.</p>
+                  <h3>Attempts to budget for</h3>
+                  <p>How many attempts give you a 90% chance of passing at least once. A failed challenge costs the full fee, so plan for this number, not just one try.</p>
+                  <h3>Cost to get funded</h3>
+                  <p>The 90% budget is attempts × fee. The average is the fee divided by your pass rate. Budget for the first figure.</p>
+                  <h3>Trades to get funded</h3>
+                  <p>The total number of trades you&apos;ll likely take across failed and successful attempts before you&apos;re funded.</p>
+                  <h3>Break-even</h3>
+                  <p>The return you need on the funded account, after the profit split, to earn back what you budgeted for challenges.</p>
+                  <h3>5+ failed attempts in a row</h3>
+                  <p>How likely a long run of failed challenges is. A high number means your strategy or risk needs work before you pay for attempts.</p>
+                </>
+              ),
+            },
+            {
+              title: "Key insights",
+              body: (
+                <ul>
+                  <li>A strategy needs a positive edge first: win rate × reward has to beat loss rate × risk. If it doesn&apos;t, no risk setting will make it pass reliably.</li>
+                  <li>Lower risk usually means a higher pass rate but more trades. Higher risk is faster but fails more often. The cheapest risk level is often in the middle.</li>
+                  <li>Two-phase challenges are meaningfully harder than one-phase, because one mistake in either phase means starting again.</li>
+                  <li>Trailing drawdown is stricter than static drawdown at the same percentage, because the floor moves up with every new high.</li>
+                  <li>Daily loss limits punish clustered losses. Fewer trades per day gives a losing streak more room.</li>
+                  <li>Pass rates don&apos;t always fall smoothly as risk rises. Targets and drawdown limits are reached in whole trades, so at some risk levels one or two wins happen to land exactly on the target. That&apos;s maths, not a recommendation to risk more.</li>
+                </ul>
+              ),
+            },
+            {
+              title: "Common mistakes",
+              body: (
+                <ul>
+                  <li><span className="font-semibold text-navy">Using a hopeful win rate.</span> Base it on a large sample of backtested or journaled trades, not your best week.</li>
+                  <li><span className="font-semibold text-navy">Overstating reward-to-risk.</span> Use the R:R you actually achieve on average, including partials and early exits.</li>
+                  <li><span className="font-semibold text-navy">Budgeting for one attempt.</span> Use the 90% budget so a failed challenge doesn&apos;t become a reason to break your rules on the next one.</li>
+                  <li><span className="font-semibold text-navy">Risking too much to pass quickly.</span> Speed means nothing if the attempt fails. Compare the expected cost across risk levels instead.</li>
+                  <li><span className="font-semibold text-navy">Skipping the testing.</span> If you haven&apos;t backtested and forward-tested your model, you don&apos;t know your numbers yet.</li>
+                </ul>
+              ),
+            },
+            {
+              title: "Assumptions",
+              body: (
+                <p>
+                  Each trade is independent and either wins the full reward or loses the full risk. Break-even trades, partial closes, spreads, commissions, slippage, weekend gaps and minimum trading day rules are not modelled. The daily loss limit is measured from each day&apos;s starting balance as a percentage of the starting account. Real results depend on executing your model consistently, which no calculator can predict.
+                </p>
+              ),
+            },
           ]}
         />
       }

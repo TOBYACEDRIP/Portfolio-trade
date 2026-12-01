@@ -136,11 +136,13 @@ export const fallbackUsdRates: Record<Currency, number> = {
 
 /** Example prop-firm challenge rules — generic, not any specific firm. */
 export const propPresets = [
-  { id: "phase1", label: "2-step · Phase 1", target: 8, maxDD: 10, dailyDD: 5, trailing: false },
-  { id: "phase2", label: "2-step · Phase 2", target: 5, maxDD: 10, dailyDD: 5, trailing: false },
-  { id: "one-step", label: "1-step challenge", target: 10, maxDD: 6, dailyDD: 3, trailing: true },
-  { id: "custom", label: "Custom", target: 10, maxDD: 10, dailyDD: 5, trailing: false },
+  { id: "two-step", label: "2-step challenge", phases: 2, target: 8, target2: 5, maxDD: 10, maxDD2: 10, dailyDD: 5, trailing: false },
+  { id: "one-step", label: "1-step challenge", phases: 1, target: 10, target2: 5, maxDD: 6, maxDD2: 6, dailyDD: 3, trailing: true },
+  { id: "custom", label: "Custom", phases: 2, target: 8, target2: 5, maxDD: 10, maxDD2: 10, dailyDD: 5, trailing: false },
 ] as const;
+
+/** Risk levels compared in the prop firm risk sweep. */
+export const riskSweep = [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5] as const;
 
 export const toolPages = [
   {
@@ -157,8 +159,8 @@ export const toolPages = [
   },
   {
     slug: "prop-firm",
-    title: "Prop Firm Pass Calculator",
-    short: "Prop firm pass",
-    blurb: "Find the win rate you need to pass a challenge, and simulate your odds of passing with your risk and R:R.",
+    title: "Prop Firm Challenge Calculator",
+    short: "Prop firm challenge",
+    blurb: "Your chance of getting funded, the attempts and budget to plan for, and the risk per trade that gives you the best odds.",
   },
 ] as const;
