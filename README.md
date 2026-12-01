@@ -125,6 +125,16 @@ The narrative is rendered as a structured panel with a clear "directional expect
 
 ---
 
+## Logo
+
+The TA monogram is a vector traced from the supplied logo:
+
+- `public/images/logo.svg` (navy) and `public/images/logo-white.svg`: standalone files for use anywhere.
+- `src/components/layout/LogoMark.tsx`: the in-site component. It uses `currentColor`, so it's navy in the header and white in the footer.
+- The path data lives in `src/components/layout/logoPath.ts`. The favicon, app icons and social images are generated from it.
+
+To change the logo later, replace the path and viewBox in `logoPath.ts`.
+
 ## Trading calculators
 
 `/tools` holds three free calculators: lot size (`/tools/lot-size`, with pip or entry/stop price input), margin (`/tools/margin`) and the prop firm challenge calculator (`/tools/prop-firm`). The prop firm calculator covers one- or two-phase challenges, fees, profit split, attempts and budget at 90% confidence, and a 0.5–5% risk sweep with a chart.

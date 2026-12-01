@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { ImageResponse } from "next/og";
+import { LOGO_PATH, LOGO_VIEWBOX } from "@/components/layout/logoPath";
 
 export const ogSize = { width: 1200, height: 630 };
 
@@ -49,11 +50,9 @@ export async function renderOgImage({ eyebrow, title, footer }: { eyebrow: strin
 
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", width: 820, position: "relative" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-            <div style={{ width: 44, height: 44, borderRadius: 12, background: NAVY, display: "flex", alignItems: "flex-end", justifyContent: "center", gap: 5, paddingBottom: 10 }}>
-              <div style={{ width: 7, height: 12, background: PEACH, borderRadius: 2, display: "flex" }} />
-              <div style={{ width: 7, height: 20, background: SKY, borderRadius: 2, display: "flex" }} />
-              <div style={{ width: 7, height: 26, background: SKY, borderRadius: 2, display: "flex" }} />
-            </div>
+            <svg width={34} height={50} viewBox={LOGO_VIEWBOX}>
+              <path fill={NAVY} fillRule="evenodd" d={LOGO_PATH} />
+            </svg>
             <div style={{ display: "flex", fontSize: 32, fontWeight: 800, letterSpacing: -1 }}>
               <span>TheToby</span>
               <span style={{ color: "#1c76b3" }}>Ace</span>
