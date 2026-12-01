@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { contact, navigation, person, riskDisclaimer, secondaryNavigation } from "@/config/site";
-import { socials } from "@/config/socials";
+import { socials, telegramCommunity } from "@/config/socials";
 import { legalLinks } from "@/config/legal";
 import { SocialIcon } from "@/components/icons/SocialIcon";
 import { Container } from "@/components/ui/primitives";
@@ -23,6 +23,18 @@ export function SiteFooter() {
             </p>
             <a href={`mailto:${contact.email}`} className="mt-6 inline-block break-all text-sm font-semibold text-sky underline decoration-sky/40 underline-offset-4 hover:decoration-sky">
               {contact.email}
+            </a>
+            <a
+              href={telegramCommunity.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-6 flex w-fit items-center gap-3 rounded-full bg-white/[0.08] py-2 pl-2 pr-5 text-sm font-semibold text-white ring-1 ring-white/15 transition-colors hover:bg-white/[0.14]"
+            >
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#229ED9]">
+                <SocialIcon platform="telegram" size={15} />
+              </span>
+              Join the free Telegram community
+              <span className="sr-only"> (opens in a new tab)</span>
             </a>
           </div>
 

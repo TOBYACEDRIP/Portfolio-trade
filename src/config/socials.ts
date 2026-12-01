@@ -25,7 +25,14 @@ export type SocialLink = {
   handle?: string;
 };
 
-/** REPLACE — your Telegram username without "@". */
+/** Free Telegram community (public channel/group). */
+export const telegramCommunity = {
+  url: "https://t.me/TheTobyAcee",
+  label: "Free Telegram community",
+  description: "Market updates, insights and announcements. Free to join.",
+};
+
+/** REPLACE — your Telegram username without "@" (direct messages for enquiries). */
 export const telegramUsername = "thetobyace";
 
 export const socials: SocialLink[] = [

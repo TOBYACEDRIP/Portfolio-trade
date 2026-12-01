@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { navigation, person } from "@/config/site";
-import { socials } from "@/config/socials";
+import { socials, telegramCommunity } from "@/config/socials";
 import { SocialIcon } from "@/components/icons/SocialIcon";
 import { Wordmark } from "./Wordmark";
 
@@ -180,6 +180,21 @@ export function SiteHeader() {
                 })}
               </ul>
             </nav>
+            <a
+              href={telegramCommunity.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-4 flex items-center justify-between gap-3 rounded-2xl bg-navy px-5 py-4 text-white"
+            >
+              <span className="flex items-center gap-3">
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#229ED9]">
+                  <SocialIcon platform="telegram" size={17} />
+                </span>
+                <span className="font-bold">Join the free Telegram community</span>
+              </span>
+              <ArrowUpRight size={18} aria-hidden="true" />
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
             {liveSocials.length > 0 && (
               <ul className="mt-6 flex flex-wrap gap-2" aria-label="Social profiles">
                 {liveSocials.map((s) => (
