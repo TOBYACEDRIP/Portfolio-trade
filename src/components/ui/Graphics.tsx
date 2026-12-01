@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { ImageIcon } from "lucide-react";
 import { person } from "@/config/site";
+import { LogoMark } from "@/components/layout/LogoMark";
 
 /**
  * Portrait slot. Renders the configured photo; until one is supplied in
@@ -32,9 +33,7 @@ export function Portrait({
       <div aria-hidden="true" className="absolute -bottom-16 -right-10 h-64 w-64 rounded-full bg-peach/60 blur-3xl" />
       <div aria-hidden="true" className="absolute -left-10 top-10 h-56 w-56 rounded-full bg-sky/30 blur-3xl" />
       <div className={`absolute inset-0 flex justify-center ${monogramTop ? "items-start pt-[14%]" : "items-center"}`} aria-hidden="true">
-        <span className="select-none font-display text-[8.5rem] font-extrabold leading-none tracking-tighter text-navy/90">
-          T<span className="text-sky">A</span>
-        </span>
+        <LogoMark className="h-40 w-auto text-navy/90" />
       </div>
       <span className={`absolute ${monogramTop ? "right-4" : "left-4"} top-4 inline-flex items-center gap-1.5 rounded-full border border-line-strong bg-white/80 px-3 py-1.5 font-mono text-[0.625rem] uppercase tracking-[0.14em] text-muted backdrop-blur`}>
         <ImageIcon size={12} aria-hidden="true" /> Portrait · coming soon
