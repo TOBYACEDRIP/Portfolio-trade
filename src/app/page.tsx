@@ -4,6 +4,8 @@ import { person, site } from "@/config/site";
 import { modelFormula, modelIntro, pillars } from "@/config/model";
 import { libraryCategories, videos } from "@/config/library";
 import { experiencePillars } from "@/config/experience";
+import { toolPages } from "@/config/tools";
+import { toolIcons } from "@/components/tools/ToolsShell";
 import { getInsightsMeta } from "@/lib/insights";
 import { pageMetadata } from "@/lib/seo";
 import { Aurora, ButtonLink, Container, Section, SectionHeading } from "@/components/ui/primitives";
@@ -228,6 +230,44 @@ export default function HomePage() {
           </ul>
         </Container>
       </section>
+
+      {/* ── TRADING TOOLS ──────────────────────────────────────────────── */}
+      <Section labelledBy="tools-title">
+        <div className="mb-10 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <SectionHeading
+            id="tools-title"
+            eyebrow="Trading tools"
+            title="Do the maths before the trade."
+            lede="Free calculators for position size, margin and prop firm challenges."
+          />
+          <Reveal>
+            <ButtonLink href="/tools" variant="secondary">
+              All tools
+            </ButtonLink>
+          </Reveal>
+        </div>
+        <ul className="grid gap-3 md:grid-cols-3">
+          {toolPages.map((t, i) => {
+            const Icon = toolIcons[t.slug];
+            return (
+              <Reveal as="li" key={t.slug} delay={0.05 * i}>
+                <Link
+                  href={`/tools/${t.slug}`}
+                  className="surface group flex h-full items-start gap-4 p-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-[var(--shadow-lift)]"
+                >
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-ice text-sky-deep transition-colors group-hover:bg-navy group-hover:text-sky">
+                    <Icon size={20} aria-hidden="true" />
+                  </span>
+                  <span>
+                    <span className="block font-bold text-navy">{t.title}</span>
+                    <span className="mt-1 block text-sm leading-relaxed text-muted">{t.blurb}</span>
+                  </span>
+                </Link>
+              </Reveal>
+            );
+          })}
+        </ul>
+      </Section>
 
       {/* ── 5.6 EXPERIENCE PREVIEW ───────────────────────────────────────── */}
       <Section labelledBy="experience-title">
