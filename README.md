@@ -125,6 +125,22 @@ The narrative is rendered as a structured panel with a clear "directional expect
 
 ---
 
+## Contact form (email delivery)
+
+The contact form on `/connect` and the private mentorship application send messages through `/api/contact`, using [Resend](https://resend.com).
+
+**One-time setup (about 5 minutes):**
+
+1. Create a free Resend account **with the same email the messages should go to** (`thetobyace@gmail.com`).
+2. In Resend, go to **API Keys → Create API key** and copy it.
+3. In Vercel, go to **Project → Settings → Environment Variables** and add `RESEND_API_KEY` with that key. Then redeploy.
+
+That's it. Messages arrive in the inbox, and pressing **Reply** answers the visitor directly.
+
+Optional: verify your domain in Resend and set `CONTACT_FROM`, e.g. `TheTobyAce <hello@thetobyace.com>`, so emails come from your own address. Without it, Resend's test sender is used, which can only deliver to the Resend account's own email.
+
+**Until the key is set**, the form doesn't fail. It keeps the visitor's message and offers Gmail, Outlook, their email app or copying the text. Every other email button on the site offers the same choices, because a plain `mailto:` link does nothing on devices without an email app.
+
 ## Logo
 
 The TA monogram is a vector traced from the supplied logo:

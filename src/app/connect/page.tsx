@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { ArrowRight, Briefcase, GraduationCap, Handshake, LineChart, MessageCircle } from "lucide-react";
-import { mailto } from "@/config/socials";
 import { pageMetadata } from "@/lib/seo";
 import { Container, PageHero, Section, SectionHeading } from "@/components/ui/primitives";
 import { Reveal } from "@/components/ui/Reveal";
 import { ConnectHub } from "@/components/connect/ConnectHub";
+import { ContactForm } from "@/components/connect/ContactForm";
+import { EmailOptions } from "@/components/connect/EmailOptions";
 
 export const metadata = pageMetadata({
   title: "Connect",
@@ -14,11 +15,11 @@ export const metadata = pageMetadata({
 });
 
 const enquiries = [
-  { icon: Handshake, title: "Professional collaborations", subject: "Collaboration enquiry" },
-  { icon: Briefcase, title: "Brand partnerships", subject: "Brand partnership enquiry" },
-  { icon: LineChart, title: "Trading-related enquiries", subject: "Trading enquiry" },
-  { icon: GraduationCap, title: "Educational enquiries", subject: "Educational enquiry" },
-  { icon: MessageCircle, title: "General communication", subject: "General enquiry" },
+  { icon: Handshake, title: "Professional collaborations", topic: "collaboration" },
+  { icon: Briefcase, title: "Brand partnerships", topic: "partnership" },
+  { icon: LineChart, title: "Trading-related enquiries", topic: "trading" },
+  { icon: GraduationCap, title: "Educational enquiries", topic: "education" },
+  { icon: MessageCircle, title: "General communication", topic: "general" },
 ];
 
 export default function ConnectPage() {
@@ -45,25 +46,36 @@ export default function ConnectPage() {
             id="enquiry-title"
             eyebrow="Enquiries"
             title="What can I help with?"
-            lede="Choose a topic and your email opens with the subject already filled in."
+            lede="Pick a topic, write your message below and it comes straight to my inbox."
             className="mb-12"
           />
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
             {enquiries.map((e, i) => (
               <Reveal as="li" key={e.title} delay={0.04 * i}>
                 <a
-                  href={mailto(e.subject)}
+                  href={`?topic=${e.topic}#enquire`}
                   className="group flex h-full flex-col rounded-[var(--radius-card)] border border-line bg-canvas p-5 transition-all duration-300 hover:-translate-y-1 hover:border-sky-deep/25 hover:bg-white hover:shadow-[var(--shadow-lift)]"
                 >
                   <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-sky-deep shadow-[var(--shadow-soft)] transition-colors group-hover:bg-navy group-hover:text-sky">
                     <e.icon size={19} aria-hidden="true" />
                   </span>
                   <span className="mt-5 font-bold leading-snug text-navy">{e.title}</span>
-                  <span className="mt-auto pt-4 text-sm font-semibold text-sky-deep">Email →</span>
+                  <span className="mt-auto pt-4 text-sm font-semibold text-sky-deep">Write to me →</span>
                 </a>
               </Reveal>
             ))}
           </ul>
+
+          <div id="enquire" className="mt-12 grid scroll-mt-28 gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:items-start">
+            <ContactForm />
+            <aside className="panel-ice p-6 sm:p-7">
+              <p className="font-bold text-navy">Prefer your own email?</p>
+              <p className="mt-2 text-sm text-navy-soft">Open a new message in Gmail, Outlook or your email app, or copy the address.</p>
+              <div className="mt-5">
+                <EmailOptions label="Email directly" subject="Enquiry via thetobyace.com" />
+              </div>
+            </aside>
+          </div>
         </Container>
       </section>
 
