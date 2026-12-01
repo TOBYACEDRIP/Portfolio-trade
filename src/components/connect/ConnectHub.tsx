@@ -1,8 +1,9 @@
 import { ArrowUpRight, Clock } from "lucide-react";
 import { contact } from "@/config/site";
-import { mailto, socials, telegramCommunity, telegramUsername } from "@/config/socials";
+import { socials, telegramCommunity, telegramUsername } from "@/config/socials";
 import { SocialIcon } from "@/components/icons/SocialIcon";
-import { CopyButton } from "@/components/ui/CopyButton";
+import Link from "next/link";
+import { EmailOptions } from "./EmailOptions";
 import { TiltCard } from "@/components/ui/TiltCard";
 import { Reveal } from "@/components/ui/Reveal";
 
@@ -62,13 +63,13 @@ export function ConnectHub() {
             <h3 className="mt-8 text-3xl font-extrabold text-navy">Send an enquiry</h3>
             <p className="mt-3 text-navy-soft">Collaborations, partnerships, educational and general enquiries.</p>
             <div className="mt-auto flex flex-wrap items-center gap-3 pt-8">
-              <a
-                href={mailto("Enquiry via thetobyace.com")}
+              <Link
+                href="/connect#enquire"
                 className="inline-flex min-h-12 items-center gap-2 rounded-full bg-navy px-6 text-sm font-semibold text-white transition-colors hover:bg-[#1b2c4f]"
               >
                 Send an enquiry <ArrowUpRight size={16} aria-hidden="true" />
-              </a>
-              <CopyButton value={contact.email} label="Copy email address" />
+              </Link>
+              <EmailOptions label="Email directly" subject="Enquiry via thetobyace.com" align="right" />
             </div>
             <p className="mt-4 break-all font-mono text-xs text-muted">{contact.email}</p>
           </div>

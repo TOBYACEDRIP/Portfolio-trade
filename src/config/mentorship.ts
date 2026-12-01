@@ -295,7 +295,8 @@ export const applicationFields = [
     options: ["Standard 1-on-1 Mentorship ($750)", "Premium Private Mentorship ($1,200)", "Elite Extended Coaching ($2,000)", "Not sure — advise me"],
   },
   { id: "name", label: "Your name", type: "text", required: true, autoComplete: "name" },
-  { id: "contact", label: "Telegram username or email", type: "text", required: true, autoComplete: "email" },
+  { id: "email", label: "Your email", type: "email", required: true, autoComplete: "email" },
+  { id: "telegram", label: "Telegram username (optional)", type: "text", required: false, autoComplete: "off" },
   {
     id: "experience",
     label: "How long have you been trading?",

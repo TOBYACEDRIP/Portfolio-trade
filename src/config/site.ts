@@ -84,6 +84,16 @@ export const contact = {
   email: "thetobyace@gmail.com",
 } as const;
 
+/** Topics for the contact form and the enquiry cards on /connect. */
+export const enquiryTopics = [
+  { id: "collaboration", label: "Professional collaboration" },
+  { id: "partnership", label: "Brand partnership" },
+  { id: "trading", label: "Trading-related enquiry" },
+  { id: "education", label: "Educational enquiry" },
+  { id: "mentorship", label: "Mentorship enquiry" },
+  { id: "general", label: "General message" },
+] as const;
+
 export const seoDefaults = {
   /** REPLACE — your X handle including "@" (used in X/Twitter share cards). */
   twitterHandle: "@thetobyace",
