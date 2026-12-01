@@ -1,6 +1,6 @@
 import { ArrowUpRight, Clock } from "lucide-react";
 import { contact } from "@/config/site";
-import { mailto, socials, telegramUsername } from "@/config/socials";
+import { mailto, socials, telegramCommunity, telegramUsername } from "@/config/socials";
 import { SocialIcon } from "@/components/icons/SocialIcon";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { TiltCard } from "@/components/ui/TiltCard";
@@ -73,6 +73,33 @@ export function ConnectHub() {
             <p className="mt-4 break-all font-mono text-xs text-muted">{contact.email}</p>
           </div>
         </TiltCard>
+      </Reveal>
+
+      {/* Free community */}
+      <Reveal delay={0.08} className="lg:col-span-12">
+        <a
+          href={telegramCommunity.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="group relative flex flex-col gap-5 overflow-hidden rounded-[var(--radius-card)] border border-sky-deep/20 bg-[linear-gradient(110deg,#e5f3fc_0%,#ffffff_55%,#fff4ea_100%)] p-6 shadow-[var(--shadow-soft)] transition-shadow hover:shadow-[var(--shadow-lift)] sm:flex-row sm:items-center sm:justify-between sm:p-8"
+        >
+          <span className="flex items-center gap-5">
+            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#229ED9] text-white shadow-[0_12px_24px_-12px_rgb(34_158_217/0.8)]">
+              <SocialIcon platform="telegram" size={26} />
+            </span>
+            <span>
+              <span className="flex flex-wrap items-center gap-2">
+                <span className="text-xl font-extrabold text-navy sm:text-2xl">Join the free Telegram community</span>
+                <span className="rounded-full bg-navy px-2.5 py-0.5 font-mono text-[0.625rem] uppercase tracking-[0.12em] text-white">Free</span>
+              </span>
+              <span className="mt-1 block text-sm text-navy-soft">{telegramCommunity.description}</span>
+            </span>
+          </span>
+          <span className="inline-flex min-h-12 shrink-0 items-center gap-2 self-start rounded-full bg-navy px-6 text-sm font-semibold text-white transition-colors group-hover:bg-[#1b2c4f] sm:self-auto">
+            Join on Telegram <ArrowUpRight size={16} aria-hidden="true" className="transition-transform group-hover:rotate-45" />
+          </span>
+          <span className="sr-only"> (opens in a new tab)</span>
+        </a>
       </Reveal>
 
       {/* Social platforms */}

@@ -64,7 +64,7 @@ export const navigation: NavItem[] = [
   { label: "TOBYACE Model", href: "/model", description: "Market Narrative and the four pillars of the framework." },
   { label: "Trading Library", href: "/library", description: "Curated video lessons by concept." },
   { label: "Market Insights", href: "/insights", description: "Chart breakdowns and market observations." },
-  { label: "Tools", href: "/tools", description: "Lot size, margin and prop firm pass calculators." },
+  { label: "Tools", href: "/tools", description: "Lot size, margin and prop firm challenge calculators." },
   { label: "Experience", href: "/experience", description: "How the approach was developed." },
   {
     label: "Liquidity Room",
